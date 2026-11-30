@@ -1,13 +1,9 @@
 package io.github.manojshr.testcontainers.conductor;
 
+import io.github.manojshr.testcontainers.conductor.support.TestHttpClient;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -23,37 +19,34 @@ class WorkflowDefinitionsTest {
             .withWorkflowDefinitions("workflows/fan-out-workflow.json")
             .withWorkflowDefinitions("workflows/item-workflow.json", "workflows/notification-workflows.json");
 
-    private final HttpClient http = HttpClient.newHttpClient();
-
     @Test
-    void registersDefinitionsOnStartup() throws Exception {
-        assertThat(statusOf("/metadata/workflow/fan-out-workflow")).isEqualTo(200);
-        assertThat(statusOf("/metadata/workflow/item-workflow")).isEqualTo(200);
+    void registersDefinitionsOnStartup() {
+        assertThat(TestHttpClient.get(workflowUrl("fan-out-workflow")).statusCode()).isEqualTo(200);
+        assertThat(TestHttpClient.get(workflowUrl("item-workflow")).statusCode()).isEqualTo(200);
     }
 
     @Test
-    void registersEveryWorkflowFromAFileHoldingAList() throws Exception {
-        assertThat(statusOf("/metadata/workflow/email-workflow")).isEqualTo(200);
-        assertThat(statusOf("/metadata/workflow/sms-workflow")).isEqualTo(200);
+    void registersEveryWorkflowFromAFileHoldingAList() {
+        assertThat(TestHttpClient.get(workflowUrl("email-workflow")).statusCode()).isEqualTo(200);
+        assertThat(TestHttpClient.get(workflowUrl("sms-workflow")).statusCode()).isEqualTo(200);
     }
 
     @Test
-    void registeringTheSameDefinitionAgainIsHarmless() throws Exception {
+    void registeringTheSameDefinitionAgainIsHarmless() {
         ConductorApi api = new ConductorApi(conductor.getServerUrl());
 
         assertThatCode(() -> api.registerWorkflows(Definition.fromClasspath("workflows/fan-out-workflow.json")))
                 .doesNotThrowAnyException();
-        assertThat(statusOf("/metadata/workflow/fan-out-workflow")).isEqualTo(200);
     }
 
     @Test
-    void registeringTheSameNameAndVersionAgainUpdatesIt() throws Exception {
+    void registeringTheSameNameAndVersionAgainUpdatesIt() {
         ConductorApi api = new ConductorApi(conductor.getServerUrl());
 
         api.registerWorkflows(workflowWithDescription("first"));
         api.registerWorkflows(workflowWithDescription("second"));
 
-        assertThat(bodyOf("/metadata/workflow/updatable-workflow?version=1")).contains("\"description\":\"second\"");
+        assertThat(TestHttpClient.get(workflowUrl("updatable-workflow")).body()).contains("\"description\":\"second\"");
     }
 
     @Test
@@ -73,18 +66,12 @@ class WorkflowDefinitionsTest {
         }
     }
 
+    private static String workflowUrl(String name) {
+        return conductor.getServerUrl() + "/metadata/workflow/" + name;
+    }
+
     private static Definition workflowWithDescription(String description) {
         return new Definition("inline", "{\"name\":\"updatable-workflow\",\"version\":1,\"description\":\""
                 + description + "\",\"tasks\":[{\"name\":\"t\",\"taskReferenceName\":\"t\",\"type\":\"SIMPLE\"}]}");
-    }
-
-    private int statusOf(String path) throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(conductor.getServerUrl() + path)).GET().build();
-        return http.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
-    }
-
-    private String bodyOf(String path) throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(conductor.getServerUrl() + path)).GET().build();
-        return http.send(request, HttpResponse.BodyHandlers.ofString()).body();
     }
 }

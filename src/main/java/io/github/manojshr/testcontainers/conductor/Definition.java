@@ -38,7 +38,10 @@ record Definition(String source, String json) {
      * @return the JSON array of definitions
      */
     String asJsonArray() {
-        String trimmed = json.strip();
-        return trimmed.startsWith("[") ? trimmed : "[" + trimmed + "]";
+        String content = json.strip();
+        if (content.startsWith("[")) {
+            return content;
+        }
+        return "[" + content + "]";
     }
 }

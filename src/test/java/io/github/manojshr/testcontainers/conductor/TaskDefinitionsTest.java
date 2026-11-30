@@ -1,12 +1,10 @@
 package io.github.manojshr.testcontainers.conductor;
 
+import io.github.manojshr.testcontainers.conductor.support.TestHttpClient;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,35 +20,34 @@ class TaskDefinitionsTest {
             .withWorkflowDefinitions("workflows/fan-out-workflow.json", "workflows/item-workflow.json")
             .withTaskDefinitions("tasks/fan-out-tasks.json", "tasks/send-email-task.json");
 
-    private final HttpClient http = HttpClient.newHttpClient();
-
     @Test
-    void registersEveryTaskFromAFileHoldingAList() throws Exception {
-        HttpResponse<String> prepareItems = get("/metadata/taskdefs/prepare_items");
+    void registersEveryTaskFromAFileHoldingAList() {
+        HttpResponse<String> prepareItems = TestHttpClient.get(taskUrl("prepare_items"));
 
         assertThat(prepareItems.statusCode()).isEqualTo(200);
         assertThat(prepareItems.body()).contains("\"retryCount\":3");
-        assertThat(get("/metadata/taskdefs/process_item").statusCode()).isEqualTo(200);
+        assertThat(TestHttpClient.get(taskUrl("process_item")).statusCode()).isEqualTo(200);
     }
 
     @Test
-    void registersATaskFromAFileHoldingOneDefinition() throws Exception {
-        assertThat(get("/metadata/taskdefs/send_email").statusCode()).isEqualTo(200);
+    void registersATaskFromAFileHoldingOneDefinition() {
+        assertThat(TestHttpClient.get(taskUrl("send_email")).statusCode()).isEqualTo(200);
     }
 
     @Test
-    void registersWorkflowsAlongsideTasks() throws Exception {
-        assertThat(get("/metadata/workflow/fan-out-workflow").statusCode()).isEqualTo(200);
+    void registersWorkflowsAlongsideTasks() {
+        assertThat(TestHttpClient.get(conductor.getServerUrl() + "/metadata/workflow/fan-out-workflow").statusCode())
+                .isEqualTo(200);
     }
 
     @Test
-    void registeringTheSameTaskAgainUpdatesIt() throws Exception {
+    void registeringTheSameTaskAgainUpdatesIt() {
         ConductorApi api = new ConductorApi(conductor.getServerUrl());
 
         api.registerTasks(new Definition("inline", "{\"name\":\"send_email\",\"retryCount\":7,"
                 + "\"timeoutSeconds\":60,\"responseTimeoutSeconds\":30}"));
 
-        assertThat(get("/metadata/taskdefs/send_email").body()).contains("\"retryCount\":7");
+        assertThat(TestHttpClient.get(taskUrl("send_email")).body()).contains("\"retryCount\":7");
     }
 
     @Test
@@ -63,8 +60,7 @@ class TaskDefinitionsTest {
         }
     }
 
-    private HttpResponse<String> get(String path) throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(conductor.getServerUrl() + path)).GET().build();
-        return http.send(request, HttpResponse.BodyHandlers.ofString());
+    private static String taskUrl(String name) {
+        return conductor.getServerUrl() + "/metadata/taskdefs/" + name;
     }
 }
