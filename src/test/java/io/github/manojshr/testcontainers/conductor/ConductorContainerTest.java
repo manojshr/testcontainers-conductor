@@ -41,6 +41,16 @@ class ConductorContainerTest {
     }
 
     @Test
+    void defaultsAcceptWhatTheStricterPropertiesReject() {
+        ConductorApi api = new ConductorApi(conductor.getServerUrl());
+
+        api.registerWorkflows(new Definition("inline", "{\"name\":\"bad name!\",\"version\":1,"
+                + "\"tasks\":[{\"name\":\"t\",\"taskReferenceName\":\"t\",\"type\":\"SIMPLE\"}]}"));
+        api.registerTasks(new Definition("inline", "{\"name\":\"no_owner\","
+                + "\"timeoutSeconds\":60,\"responseTimeoutSeconds\":30}"));
+    }
+
+    @Test
     void rejectsAnUnrelatedImage() {
         assertThatThrownBy(() -> new ConductorContainer("postgres:16"))
                 .isInstanceOf(IllegalStateException.class)
