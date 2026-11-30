@@ -1,0 +1,26 @@
+[
+  {
+    "name": "email-workflow",
+    "version": 1,
+    "schemaVersion": 2,
+    "tasks": [
+      {
+        "name": "send_email",
+        "taskReferenceName": "send_email",
+        "type": "SIMPLE"
+      }
+    ]
+  },
+  {
+    "name": "sms-workflow",
+    "version": 1,
+    "schemaVersion": 2,
+    "tasks": [
+      {
+        "name": "send_sms",
+        "taskReferenceName": "send_sms",
+        "type": "SIMPLE"
+      }
+    ]
+  }
+]

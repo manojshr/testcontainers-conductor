@@ -1,0 +1,26 @@
+{
+  "name": "fan-out-workflow",
+  "version": 1,
+  "schemaVersion": 2,
+  "tasks": [
+    {
+      "name": "prepare_items",
+      "taskReferenceName": "prepare_items",
+      "type": "SIMPLE"
+    },
+    {
+      "name": "fan_out",
+      "taskReferenceName": "fan_out",
+      "type": "FORK_JOIN_DYNAMIC",
+      "inputParameters": {
+        "forkTaskWorkflow": "item-workflow",
+        "forkTaskInputs": "${prepare_items.output.items}"
+      }
+    },
+    {
+      "name": "join_items",
+      "taskReferenceName": "join_items",
+      "type": "JOIN"
+    }
+  ]
+}

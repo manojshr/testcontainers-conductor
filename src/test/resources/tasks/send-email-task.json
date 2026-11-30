@@ -1,0 +1,6 @@
+{
+  "name": "send_email",
+  "retryCount": 1,
+  "timeoutSeconds": 60,
+  "responseTimeoutSeconds": 30
+}

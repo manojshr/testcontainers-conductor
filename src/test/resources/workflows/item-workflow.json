@@ -1,0 +1,12 @@
+{
+  "name": "item-workflow",
+  "version": 1,
+  "schemaVersion": 2,
+  "tasks": [
+    {
+      "name": "process_item",
+      "taskReferenceName": "process_item",
+      "type": "SIMPLE"
+    }
+  ]
+}

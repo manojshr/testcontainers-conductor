@@ -1,0 +1,16 @@
+[
+  {
+    "name": "prepare_items",
+    "retryCount": 3,
+    "retryLogic": "FIXED",
+    "retryDelaySeconds": 5,
+    "timeoutSeconds": 300,
+    "responseTimeoutSeconds": 60
+  },
+  {
+    "name": "process_item",
+    "retryCount": 2,
+    "timeoutSeconds": 120,
+    "responseTimeoutSeconds": 60
+  }
+]
