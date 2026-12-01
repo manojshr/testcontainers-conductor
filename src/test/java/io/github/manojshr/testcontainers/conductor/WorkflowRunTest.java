@@ -1,9 +1,9 @@
 package io.github.manojshr.testcontainers.conductor;
 
 import io.github.manojshr.testcontainers.conductor.support.TestHttpClient;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.net.http.HttpResponse;
 import java.time.Duration;
@@ -14,16 +14,24 @@ import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Testcontainers
 class WorkflowRunTest {
 
     private static final Duration TIMEOUT = Duration.ofSeconds(30);
 
     private static final Pattern TASK_ID = Pattern.compile("\"taskId\":\"([^\"]+)\"");
 
-    @Container
     static final ConductorContainer conductor = new ConductorContainer("conductoross/conductor:3.34.5")
             .withWorkflowDefinitions("workflows/fan-out-workflow.json", "workflows/item-workflow.json");
+
+    @BeforeAll
+    static void startConductor() {
+        conductor.start();
+    }
+
+    @AfterAll
+    static void stopConductor() {
+        conductor.stop();
+    }
 
     @Test
     void runsAFanOutWorkflowToCompletion() {

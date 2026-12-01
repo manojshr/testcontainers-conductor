@@ -1,23 +1,31 @@
 package io.github.manojshr.testcontainers.conductor;
 
 import io.github.manojshr.testcontainers.conductor.support.TestHttpClient;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Testcontainers
 class WorkflowDefinitionsTest {
 
     private static final String IMAGE = "conductoross/conductor:3.34.5";
 
-    @Container
     static final ConductorContainer conductor = new ConductorContainer(IMAGE)
             .withWorkflowDefinitions("workflows/fan-out-workflow.json")
             .withWorkflowDefinitions("workflows/item-workflow.json", "workflows/notification-workflows.json");
+
+    @BeforeAll
+    static void startConductor() {
+        conductor.start();
+    }
+
+    @AfterAll
+    static void stopConductor() {
+        conductor.stop();
+    }
 
     @Test
     void registersDefinitionsOnStartup() {

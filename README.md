@@ -23,9 +23,9 @@ testImplementation "io.github.manojshr:testcontainers-conductor:0.0.1"
 
 ## Version compatibility
 
-| Module | Java | Testcontainers | Conductor image |
-|--------|------|----------------|-----------------|
-| 0.0.1  | 17+  | 2.0.5          | `conductoross/conductor:3.34.5` |
+| Module | Java | Testcontainers  | Conductor image |
+|--------|------|-----------------|-----------------|
+| 0.0.1  | 17+  | 1.18.0 – 2.0.5  | `conductoross/conductor:3.34.5` |
 
 ## How to use
 

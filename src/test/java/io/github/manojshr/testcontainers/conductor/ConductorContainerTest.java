@@ -1,20 +1,28 @@
 package io.github.manojshr.testcontainers.conductor;
 
 import io.github.manojshr.testcontainers.conductor.support.TestHttpClient;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.net.http.HttpResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Testcontainers
 class ConductorContainerTest {
 
-    @Container
     static final ConductorContainer conductor = new ConductorContainer("conductoross/conductor:3.34.5");
+
+    @BeforeAll
+    static void startConductor() {
+        conductor.start();
+    }
+
+    @AfterAll
+    static void stopConductor() {
+        conductor.stop();
+    }
 
     @Test
     void serverUrlPointsToTheRestApi() {
