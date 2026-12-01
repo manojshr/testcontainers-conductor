@@ -42,10 +42,10 @@ jobs:
           java-version: '25'
           cache: maven
           server-id: central
-          server-username: CENTRAL_USERNAME
-          server-password: CENTRAL_PASSWORD
+          server-username-env-var: CENTRAL_USERNAME
+          server-password-env-var: CENTRAL_PASSWORD
           gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
-          gpg-passphrase: GPG_PASSPHRASE
+          gpg-passphrase-env-var: GPG_PASSPHRASE
 
       - name: Set pom version
         run: ./mvnw -B org.codehaus.mojo:versions-maven-plugin:2.25.3:set -DnewVersion=${{ inputs.version }} -DgenerateBackupPoms=false
